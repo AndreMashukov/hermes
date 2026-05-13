@@ -1,0 +1,15 @@
+terminal:
+  backend: docker
+
+telegram:
+  token: "${TELEGRAM_BOT_TOKEN}"
+  allowed_user_ids:
+    - 8414021831
+  mode: polling               # change to 'webhook' for faster response on VPS
+
+security:
+  tirith:
+    enabled: true
+    block_patterns:
+      - credential_exfiltration
+      - prompt_injection

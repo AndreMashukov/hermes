@@ -1,0 +1,39 @@
+services:
+  hermes:
+    platform: linux/amd64
+    build:
+      context: .
+      pull: true
+    image: nousresearch/hermes-agent:latest
+    volumes:
+      - ./data:/opt/data
+      - ./shared:/shared   # shared folder: drop files here on host, access at /shared in container
+    environment:
+      - HERMES_MODEL_PROVIDER=glm
+      - GLM_BASE_URL=https://open.bigmodel.cn/api/coding/paas/v4
+      - GLM_API_KEY=${GLM_API_KEY}
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - TELEGRAM_ALLOWED_USERS=8414021831
+      - GITHUB_TOKEN=${GITHUB_TOKEN}
+      - GH_TOKEN=${GITHUB_TOKEN}
+      - GOOGLE_STITCH_API_KEY=${GOOGLE_STITCH_API_KEY}
+      - STITCH_API_KEY=${GOOGLE_STITCH_API_KEY}
+      - CURSOR_API_KEY=${CURSOR_API_KEY}
+      - GEMINI_API_KEY=
+    stdin_open: true
+    tty: true
+    command: gateway run
+    # Container hardening
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /root/.local
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+      - SETUID
+      - SETGID
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped

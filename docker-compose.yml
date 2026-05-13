@@ -19,10 +19,17 @@ services:
       - GOOGLE_STITCH_API_KEY=${GOOGLE_STITCH_API_KEY}
       - STITCH_API_KEY=${GOOGLE_STITCH_API_KEY}
       - CURSOR_API_KEY=${CURSOR_API_KEY}
-      - GEMINI_API_KEY=
+      - GEM_API_KEY=${GEM_API_KEY}
+      - VPN_USER=${VPN_USER}
+      - VPN_PASS=${VPN_PASS}
+      - VPN_DNS1=${VPN_DNS1}
+      - VPN_DNS2=${VPN_DNS2}
     stdin_open: true
     tty: true
-    command: gateway run
+    command:
+      - bash
+      - -lc
+      - start-protonvpn && exec /opt/hermes/.venv/bin/hermes gateway run
     # Container hardening
     read_only: true
     tmpfs:
@@ -34,6 +41,8 @@ services:
       - NET_BIND_SERVICE
       - SETUID
       - SETGID
-    security_opt:
-      - no-new-privileges:true
+      - NET_ADMIN
+      - NET_RAW
+    devices:
+      - /dev/net/tun
     restart: unless-stopped

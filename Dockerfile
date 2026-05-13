@@ -1,9 +1,22 @@
 FROM --platform=linux/amd64 nousresearch/hermes-agent:latest
 
-# Install git and python-telegram-bot into Hermes' own venv
-RUN apt-get update -qq && apt-get install -y --no-install-recommends git \
-    && rm -rf /var/lib/apt/lists/* \
-    && uv pip install --python /opt/hermes/.venv python-telegram-bot
+# Install git, python-telegram-bot, OpenVPN, and Tailscale
+RUN apt-get update -qq && \
+    apt-get install -y --no-install-recommends git openvpn curl ca-certificates gnupg libcap2-bin && \
+    curl -fsSL https://pkgs.tailscale.com/stable/debian/bookworm.noarmor.gpg \
+        | tee /usr/share/keyrings/tailscale-archive-keyring.gpg >/dev/null && \
+    curl -fsSL https://pkgs.tailscale.com/stable/debian/bookworm.tailscale-keyring.list \
+        | tee /etc/apt/sources.list.d/tailscale.list && \
+    apt-get update -qq && \
+    apt-get install -y -q tailscale && \
+    setcap cap_net_admin,cap_net_raw+ep /usr/sbin/openvpn && \
+    apt-get clean && rm -rf /var/lib/apt/lists/* && \
+    uv pip install --python /opt/hermes/.venv python-telegram-bot
+
+# Copy ProtonVPN config
+COPY sg-free-19.protonvpn.udp.ovpn /etc/openvpn/sg-free-19.protonvpn.udp.ovpn
+COPY start-protonvpn.sh /usr/local/bin/start-protonvpn
+RUN chmod 755 /usr/local/bin/start-protonvpn
 
 # Java and Node installed at runtime into /opt/data — expose them in PATH
 ENV JAVA_HOME=/opt/data/java/jdk-21.0.10+7

@@ -13,6 +13,9 @@ RUN apt-get update -qq && \
     apt-get clean && rm -rf /var/lib/apt/lists/* && \
     uv pip install --python /opt/hermes/.venv python-telegram-bot
 
+# Install GitHub Copilot CLI
+RUN curl -fsSL https://gh.io/copilot-install | bash
+
 # Copy ProtonVPN config
 COPY sg-free-19.protonvpn.udp.ovpn /etc/openvpn/sg-free-19.protonvpn.udp.ovpn
 COPY start-protonvpn.sh /usr/local/bin/start-protonvpn

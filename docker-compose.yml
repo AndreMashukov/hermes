@@ -24,6 +24,7 @@ services:
       - VPN_PASS=${VPN_PASS}
       - VPN_DNS1=${VPN_DNS1}
       - VPN_DNS2=${VPN_DNS2}
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
     stdin_open: true
     tty: true
     command:

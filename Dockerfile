@@ -16,6 +16,11 @@ RUN apt-get update -qq && \
 # Install GitHub Copilot CLI
 RUN curl -fsSL https://gh.io/copilot-install | bash
 
+# Patch Hermes until the Telegram topic model-picker fix is available upstream.
+COPY patches/patch_telegram_model_picker.py /tmp/patch_telegram_model_picker.py
+RUN /opt/hermes/.venv/bin/python /tmp/patch_telegram_model_picker.py && \
+    rm /tmp/patch_telegram_model_picker.py
+
 # Copy ProtonVPN config
 COPY sg-free-19.protonvpn.udp.ovpn /etc/openvpn/sg-free-19.protonvpn.udp.ovpn
 COPY start-protonvpn.sh /usr/local/bin/start-protonvpn

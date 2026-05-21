@@ -11,7 +11,7 @@ RUN apt-get update -qq && \
     apt-get install -y -q tailscale && \
     setcap cap_net_admin,cap_net_raw+ep /usr/sbin/openvpn && \
     apt-get clean && rm -rf /var/lib/apt/lists/* && \
-    uv pip install --python /opt/hermes/.venv python-telegram-bot
+    uv pip install --python /opt/hermes/.venv python-telegram-bot 'anthropic>=0.39.0'
 
 # Install GitHub Copilot CLI
 RUN curl -fsSL https://gh.io/copilot-install | bash
@@ -20,6 +20,11 @@ RUN curl -fsSL https://gh.io/copilot-install | bash
 COPY patches/patch_telegram_model_picker.py /tmp/patch_telegram_model_picker.py
 RUN /opt/hermes/.venv/bin/python /tmp/patch_telegram_model_picker.py && \
     rm /tmp/patch_telegram_model_picker.py
+
+# Patch MCP safe-env to pass MINIMAX_API_KEY / DEEPSEEK_API_KEY to stdio MCP servers.
+COPY patches/patch_mcp_safe_env.py /tmp/patch_mcp_safe_env.py
+RUN /opt/hermes/.venv/bin/python /tmp/patch_mcp_safe_env.py && \
+    rm /tmp/patch_mcp_safe_env.py
 
 # Copy ProtonVPN config
 COPY sg-free-19.protonvpn.udp.ovpn /etc/openvpn/sg-free-19.protonvpn.udp.ovpn
@@ -42,7 +47,7 @@ ENV NX_WORKSPACE_DATA_DIRECTORY=/opt/data/.nx/workspace-data
 ENV HOME=/opt/data
 
 # Default model provider (override at runtime with -e)
-ENV HERMES_MODEL_PROVIDER=glm
+ENV HERMES_MODEL_PROVIDER=minimax
 
 USER root
 

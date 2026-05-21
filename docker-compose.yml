@@ -9,9 +9,7 @@ services:
       - ./data:/opt/data
       - ./shared:/shared   # shared folder: drop files here on host, access at /shared in container
     environment:
-      - HERMES_MODEL_PROVIDER=glm
-      - GLM_BASE_URL=https://open.bigmodel.cn/api/coding/paas/v4
-      - GLM_API_KEY=${GLM_API_KEY}
+      - HERMES_MODEL_PROVIDER=minimax
       - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
       - TELEGRAM_ALLOWED_USERS=8414021831
       - GITHUB_TOKEN=${GITHUB_TOKEN}
@@ -25,6 +23,8 @@ services:
       - VPN_DNS1=${VPN_DNS1}
       - VPN_DNS2=${VPN_DNS2}
       - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+      - MINIMAX_API_KEY=${MINIMAX_API_KEY}
+      - MINIMAX_MODEL=${MINIMAX_MODEL}
     stdin_open: true
     tty: true
     command:

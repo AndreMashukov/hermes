@@ -30,6 +30,19 @@ wait_seconds="${VPN_WAIT_SECONDS:-40}"
 for _ in $(seq 1 "$wait_seconds"); do
   if ip route show | grep -q "0.0.0.0/1 .* tun0"; then
     echo "OpenVPN connected; log: $log_file"
+    # Allow port 9119 (dashboard) to reply via eth0, bypassing the VPN.
+    # Without this, response packets for incoming Docker connections get
+    # routed through the VPN tunnel and the connection is reset.
+    _GW=$(ip route | awk '/default via.*eth0/{print $3; exit}')
+    if [[ -n "$_GW" ]]; then
+      ip route replace default via "$_GW" dev eth0 table 100 2>/dev/null || \
+        ip route add    default via "$_GW" dev eth0 table 100 2>/dev/null || true
+      iptables -t mangle -C OUTPUT -p tcp --sport 9119 -j MARK --set-mark 1 2>/dev/null || \
+        iptables -t mangle -A OUTPUT -p tcp --sport 9119 -j MARK --set-mark 1
+      ip rule show | grep -q 'fwmark 0x1 lookup 100' || \
+        ip rule add fwmark 1 table 100
+      echo "Dashboard routing bypass applied (table 100 via $_GW)"
+    fi
     exit 0
   fi
 

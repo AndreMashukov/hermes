@@ -5,6 +5,8 @@ services:
       context: .
       pull: true
     image: nousresearch/hermes-agent:latest
+    ports:
+      - "9119:9119"
     volumes:
       - ./data:/opt/data
       - ./shared:/shared   # shared folder: drop files here on host, access at /shared in container
@@ -25,12 +27,19 @@ services:
       - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
       - MINIMAX_API_KEY=${MINIMAX_API_KEY}
       - MINIMAX_MODEL=${MINIMAX_MODEL}
+      - HERMES_DASHBOARD_BASIC_AUTH_USERNAME=admin
+      - HERMES_DASHBOARD_BASIC_AUTH_PASSWORD=${HERMES_DASHBOARD_PASSWORD}
+      - HERMES_DASHBOARD_BASIC_AUTH_SECRET=${HERMES_DASHBOARD_SECRET}
     stdin_open: true
     tty: true
     command:
       - bash
       - -lc
-      - start-protonvpn && exec /opt/hermes/.venv/bin/hermes gateway run
+      - >-
+        start-protonvpn &&
+        /opt/hermes/.venv/bin/hermes dashboard
+        --no-open --host 0.0.0.0 --port 9119 --skip-build --insecure &
+        /opt/hermes/.venv/bin/hermes gateway run
     # Container hardening
     read_only: true
     tmpfs:

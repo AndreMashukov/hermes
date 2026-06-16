@@ -1,5 +1,16 @@
 FROM --platform=linux/amd64 nousresearch/hermes-agent:latest
 
+# Pre-build the dashboard web UI so --skip-build works at runtime.
+# Node lives in the data volume (not available at build time), so we
+# download a temporary copy just for this step, then remove it.
+RUN mkdir -p /tmp/node-build && \
+    curl -fsSL https://nodejs.org/dist/v22.15.0/node-v22.15.0-linux-x64.tar.gz \
+        | tar -xz -C /tmp/node-build --strip-components=1 && \
+    cd /opt/hermes/web && \
+    /tmp/node-build/bin/npm ci --prefer-offline && \
+    /tmp/node-build/bin/npm run build && \
+    rm -rf /tmp/node-build /opt/hermes/web/node_modules
+
 # Install git, python-telegram-bot, OpenVPN, and Tailscale
 RUN apt-get update -qq && \
     apt-get install -y --no-install-recommends git openvpn curl ca-certificates gnupg libcap2-bin && \

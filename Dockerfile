@@ -13,7 +13,7 @@ RUN mkdir -p /tmp/node-build && \
 
 # Install git, python-telegram-bot, OpenVPN, and Tailscale
 RUN apt-get update -qq && \
-    apt-get install -y --no-install-recommends git openvpn curl ca-certificates gnupg libcap2-bin && \
+    apt-get install -y --no-install-recommends git openvpn curl ca-certificates gnupg libcap2-bin iptables && \
     curl -fsSL https://pkgs.tailscale.com/stable/debian/bookworm.noarmor.gpg \
         | tee /usr/share/keyrings/tailscale-archive-keyring.gpg >/dev/null && \
     curl -fsSL https://pkgs.tailscale.com/stable/debian/bookworm.tailscale-keyring.list \
@@ -27,20 +27,17 @@ RUN apt-get update -qq && \
 # Install GitHub Copilot CLI
 RUN curl -fsSL https://gh.io/copilot-install | bash
 
-# Patch Hermes until the Telegram topic model-picker fix is available upstream.
-COPY patches/patch_telegram_model_picker.py /tmp/patch_telegram_model_picker.py
-RUN /opt/hermes/.venv/bin/python /tmp/patch_telegram_model_picker.py && \
-    rm /tmp/patch_telegram_model_picker.py
-
-# Patch MCP safe-env to pass MINIMAX_API_KEY / DEEPSEEK_API_KEY to stdio MCP servers.
-COPY patches/patch_mcp_safe_env.py /tmp/patch_mcp_safe_env.py
-RUN /opt/hermes/.venv/bin/python /tmp/patch_mcp_safe_env.py && \
-    rm /tmp/patch_mcp_safe_env.py
-
 # Copy ProtonVPN config
 COPY sg-free-19.protonvpn.udp.ovpn /etc/openvpn/sg-free-19.protonvpn.udp.ovpn
 COPY start-protonvpn.sh /usr/local/bin/start-protonvpn
 RUN chmod 755 /usr/local/bin/start-protonvpn
+
+# Patches for VPN-routed Telegram connect and MCP env passthrough
+COPY patches/patch_telegram_setcommands_timeout.py /tmp/patch_telegram_setcommands_timeout.py
+COPY patches/patch_mcp_safe_env.py /tmp/patch_mcp_safe_env.py
+RUN /opt/hermes/.venv/bin/python /tmp/patch_telegram_setcommands_timeout.py && \
+    /opt/hermes/.venv/bin/python /tmp/patch_mcp_safe_env.py && \
+    rm /tmp/patch_telegram_setcommands_timeout.py /tmp/patch_mcp_safe_env.py
 
 # Java and Node installed at runtime into /opt/data — expose them in PATH
 ENV JAVA_HOME=/opt/data/java/jdk-21.0.10+7

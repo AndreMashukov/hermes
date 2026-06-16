@@ -37,8 +37,8 @@ for _ in $(seq 1 "$wait_seconds"); do
     if [[ -n "$_GW" ]]; then
       ip route replace default via "$_GW" dev eth0 table 100 2>/dev/null || \
         ip route add    default via "$_GW" dev eth0 table 100 2>/dev/null || true
-      iptables -t mangle -C OUTPUT -p tcp --sport 9119 -j MARK --set-mark 1 2>/dev/null || \
-        iptables -t mangle -A OUTPUT -p tcp --sport 9119 -j MARK --set-mark 1
+      /usr/sbin/iptables -t mangle -C OUTPUT -p tcp --sport 9119 -j MARK --set-mark 1 2>/dev/null || \
+        /usr/sbin/iptables -t mangle -A OUTPUT -p tcp --sport 9119 -j MARK --set-mark 1
       ip rule show | grep -q 'fwmark 0x1 lookup 100' || \
         ip rule add fwmark 1 table 100
       echo "Dashboard routing bypass applied (table 100 via $_GW)"

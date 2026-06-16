@@ -29,6 +29,8 @@ text = replace_once(
     '    # Provider API keys needed by MCP stdio servers\n'
     '    "MINIMAX_API_KEY", "MINIMAX_MODEL",\n'
     '    "DEEPSEEK_API_KEY",\n'
+    '    # AWS credentials for Serverless Framework MCP\n'
+    '    "AWS_REGION", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY",\n'
     '})',
 )
 

@@ -35,6 +35,7 @@ services:
     read_only: true
     tmpfs:
       - /tmp
+      - /run:exec,mode=755
       - /root/.local
     cap_drop:
       - ALL
@@ -44,6 +45,9 @@ services:
       - SETGID
       - NET_ADMIN
       - NET_RAW
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
     devices:
       - /dev/net/tun
     restart: unless-stopped

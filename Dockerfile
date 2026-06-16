@@ -1,4 +1,7 @@
-FROM --platform=linux/amd64 nousresearch/hermes-agent:latest
+# Pin upstream base so rebuilds do not layer patches onto the locally tagged image.
+# Update the digest after `docker pull nousresearch/hermes-agent:latest` when upgrading.
+ARG HERMES_UPSTREAM=nousresearch/hermes-agent@sha256:31bd3fae34548b6b3d52bee0db805188892099fc9b44a8f4c111a24af62c5deb
+FROM --platform=linux/amd64 ${HERMES_UPSTREAM}
 
 # Pre-build the dashboard web UI so --skip-build works at runtime.
 # Node lives in the data volume (not available at build time), so we

@@ -30,6 +30,21 @@ RUN apt-get update -qq && \
 # Install GitHub Copilot CLI
 RUN curl -fsSL https://gh.io/copilot-install | bash
 
+# Browser automation: Hermes browser_* tools use agent-browser (npm).
+# Upstream image ships Chromium under PLAYWRIGHT_BROWSERS_PATH but often
+# omits the CLI / language bindings. Bake them in so agent sessions can
+# drive a headless browser without a runtime npm/pip install.
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/hermes/.playwright
+RUN npm install -g agent-browser@0.26.0 playwright && \
+    npx playwright install-deps chromium && \
+    uv pip install --python /opt/hermes/.venv playwright && \
+    /opt/hermes/.venv/bin/python -m playwright install chromium --only-shell && \
+    ln -sf "$(npm root -g)/agent-browser/bin/agent-browser.js" /usr/local/bin/agent-browser && \
+    chmod 755 /usr/local/bin/agent-browser && \
+    agent-browser --version && \
+    playwright --version && \
+    /opt/hermes/.venv/bin/python -c "import playwright; print('python-playwright ok')"
+
 # Copy ProtonVPN config
 COPY sg-free-19.protonvpn.udp.ovpn /etc/openvpn/sg-free-19.protonvpn.udp.ovpn
 COPY start-protonvpn.sh /usr/local/bin/start-protonvpn

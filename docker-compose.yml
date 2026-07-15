@@ -7,11 +7,14 @@ services:
     image: nousresearch/hermes-agent:latest
     ports:
       - "9119:9119"
+    # Chromium / agent-browser need shared memory; default 64MB is too small
+    shm_size: "1gb"
     volumes:
       - ./data:/opt/data
       - ./shared:/shared   # shared folder: drop files here on host, access at /shared in container
     environment:
       - HERMES_MODEL_PROVIDER=minimax
+      - PLAYWRIGHT_BROWSERS_PATH=/opt/hermes/.playwright
       - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
       - TELEGRAM_ALLOWED_USERS=8414021831
       - GITHUB_TOKEN=${GITHUB_TOKEN}
@@ -35,6 +38,10 @@ services:
       - HERMES_DASHBOARD_BASIC_AUTH_USERNAME=admin
       - HERMES_DASHBOARD_BASIC_AUTH_PASSWORD=${HERMES_DASHBOARD_PASSWORD}
       - HERMES_DASHBOARD_BASIC_AUTH_SECRET=${HERMES_DASHBOARD_SECRET}
+      - SF_HERMES_EMAIL=${SF_HERMES_EMAIL}
+      - SF_HERMES_PASSWORD=${SF_HERMES_PASSWORD}
+      - SF_HERMES_API_KEY=${SF_HERMES_API_KEY}
+      - FIREBASE_APPCHECK_DEBUG_TOKEN=${FIREBASE_APPCHECK_DEBUG_TOKEN}
     stdin_open: true
     tty: true
     command:

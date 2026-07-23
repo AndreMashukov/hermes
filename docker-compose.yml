@@ -12,6 +12,7 @@ services:
     volumes:
       - ./data:/opt/data
       - ./shared:/shared   # shared folder: drop files here on host, access at /shared in container
+      - ./infra:/shared/infra   # Terraform modules and GCP scripts (read-only source)
     environment:
       - HERMES_MODEL_PROVIDER=minimax
       - PLAYWRIGHT_BROWSERS_PATH=/opt/hermes/.playwright
@@ -42,6 +43,12 @@ services:
       - SF_HERMES_PASSWORD=${SF_HERMES_PASSWORD}
       - SF_HERMES_API_KEY=${SF_HERMES_API_KEY}
       - FIREBASE_APPCHECK_DEBUG_TOKEN=${FIREBASE_APPCHECK_DEBUG_TOKEN}
+      - GOOGLE_APPLICATION_CREDENTIALS=${GOOGLE_APPLICATION_CREDENTIALS}
+      - GOOGLE_CLOUD_PROJECT=${GOOGLE_CLOUD_PROJECT}
+      - GCLOUD_PROJECT=${GCLOUD_PROJECT}
+      - CLOUDSDK_CORE_PROJECT=${CLOUDSDK_CORE_PROJECT}
+      - CLOUDSDK_COMPUTE_REGION=${CLOUDSDK_COMPUTE_REGION}
+      - TF_VAR_project_id=${TF_VAR_project_id}
     stdin_open: true
     tty: true
     command:

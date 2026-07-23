@@ -14,15 +14,24 @@ RUN mkdir -p /tmp/node-build && \
     /tmp/node-build/bin/npm run build && \
     rm -rf /tmp/node-build /opt/hermes/web/node_modules
 
-# Install git, python-telegram-bot, OpenVPN, and Tailscale
+# Install git, python-telegram-bot, OpenVPN, Tailscale, gcloud CLI, and Terraform
 RUN apt-get update -qq && \
-    apt-get install -y --no-install-recommends git openvpn curl ca-certificates gnupg libcap2-bin iptables && \
+    apt-get install -y --no-install-recommends git openvpn curl ca-certificates gnupg libcap2-bin iptables apt-transport-https && \
+    curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg \
+        | gpg --dearmor -o /usr/share/keyrings/cloud.google.gpg && \
+    echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main" \
+        > /etc/apt/sources.list.d/google-cloud-sdk.list && \
+    curl -fsSL https://apt.releases.hashicorp.com/gpg \
+        | gpg --dearmor -o /usr/share/keyrings/hashicorp.gpg && \
+    echo "deb [signed-by=/usr/share/keyrings/hashicorp.gpg] https://apt.releases.hashicorp.com bookworm main" \
+        > /etc/apt/sources.list.d/hashicorp.list && \
     curl -fsSL https://pkgs.tailscale.com/stable/debian/bookworm.noarmor.gpg \
         | tee /usr/share/keyrings/tailscale-archive-keyring.gpg >/dev/null && \
     curl -fsSL https://pkgs.tailscale.com/stable/debian/bookworm.tailscale-keyring.list \
         | tee /etc/apt/sources.list.d/tailscale.list && \
     apt-get update -qq && \
-    apt-get install -y -q tailscale && \
+    apt-get install -y -q tailscale google-cloud-cli terraform && \
+    gcloud --version && terraform version && \
     setcap cap_net_admin,cap_net_raw+ep /usr/sbin/openvpn && \
     apt-get clean && rm -rf /var/lib/apt/lists/* && \
     uv pip install --python /opt/hermes/.venv python-telegram-bot 'anthropic>=0.39.0'
@@ -71,6 +80,11 @@ ENV NX_WORKSPACE_DATA_DIRECTORY=/opt/data/.nx/workspace-data
 
 # Point HOME to writable volume so shells, npm, yarn configs work
 ENV HOME=/opt/data
+
+# GCP / Terraform: keep credentials, config, and plugin cache on the writable data volume
+ENV CLOUDSDK_CONFIG=/opt/data/.config/gcloud
+ENV TF_PLUGIN_CACHE_DIR=/opt/data/.terraform.d/plugin-cache
+ENV TF_CLI_CONFIG_FILE=/opt/data/.terraform.d/terraformrc
 
 # Default model provider (override at runtime with -e)
 ENV HERMES_MODEL_PROVIDER=minimax

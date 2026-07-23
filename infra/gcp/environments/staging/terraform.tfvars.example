@@ -1,0 +1,15 @@
+project_id          = "your-staging-project-id"
+region              = "asia-southeast1"
+service_name        = "hermes-app-staging"
+repository_id       = "hermes-apps-staging"
+image               = "asia-southeast1-docker.pkg.dev/your-staging-project-id/hermes-apps-staging/hermes-app:latest"
+ingress             = "INGRESS_TRAFFIC_ALL"
+allow_unauthenticated = false
+invoker_members     = ["user:you@example.com"]
+min_instance_count  = 0
+max_instance_count  = 5
+deletion_protection = true
+
+env_vars = { ENV = "staging" }
+secret_env_vars = { API_KEY = "hermes-app-staging-api-key" }
+labels = { app = "hermes-app", tier = "staging" }

@@ -1,0 +1,96 @@
+# Hermes GCP environment configuration
+# Copy to /opt/data/gcp/environments.yaml or /shared/gcp/environments.yaml
+# and fill in project IDs before provisioning.
+
+default_region: asia-southeast1
+
+terraform:
+  # Working directory inside the container (writable via ./data mount)
+  workspace_root: /opt/data/gcp/terraform
+  # Path to the module source inside the repo mount
+  module_source: /shared/infra/gcp/modules/cloud-run-stack
+  # Local state dir for dev; staging/prod should use GCS backends
+  state_dir: /opt/data/gcp/terraform-state
+
+environments:
+  dev:
+    project_id: your-dev-project-id
+    region: asia-southeast1
+    service_name: hermes-app-dev
+    repository_id: hermes-apps-dev
+    image: asia-southeast1-docker.pkg.dev/your-dev-project-id/hermes-apps-dev/hermes-app:latest
+    ingress: INGRESS_TRAFFIC_ALL
+    allow_unauthenticated: false
+    invoker_members:
+      - user:you@example.com
+    min_instance_count: 0
+    max_instance_count: 3
+    container_port: 8080
+    cpu_limit: "1"
+    memory_limit: 512Mi
+    deletion_protection: false
+    env_vars:
+      ENV: dev
+    secret_env_vars:
+      API_KEY: hermes-app-dev-api-key
+    labels:
+      app: hermes-app
+      tier: dev
+    backend:
+      type: local
+      path: /opt/data/gcp/terraform-state/dev
+
+  staging:
+    project_id: your-staging-project-id
+    region: asia-southeast1
+    service_name: hermes-app-staging
+    repository_id: hermes-apps-staging
+    image: asia-southeast1-docker.pkg.dev/your-staging-project-id/hermes-apps-staging/hermes-app:latest
+    ingress: INGRESS_TRAFFIC_ALL
+    allow_unauthenticated: false
+    invoker_members:
+      - user:you@example.com
+    min_instance_count: 0
+    max_instance_count: 5
+    container_port: 8080
+    cpu_limit: "1"
+    memory_limit: 512Mi
+    deletion_protection: true
+    env_vars:
+      ENV: staging
+    secret_env_vars:
+      API_KEY: hermes-app-staging-api-key
+    labels:
+      app: hermes-app
+      tier: staging
+    backend:
+      type: gcs
+      bucket: your-terraform-state-bucket
+      prefix: hermes/staging
+
+  prod:
+    project_id: your-prod-project-id
+    region: asia-southeast1
+    service_name: hermes-app-prod
+    repository_id: hermes-apps-prod
+    image: asia-southeast1-docker.pkg.dev/your-prod-project-id/hermes-apps-prod/hermes-app:latest
+    ingress: INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER
+    allow_unauthenticated: false
+    invoker_members: []
+    min_instance_count: 1
+    max_instance_count: 20
+    container_port: 8080
+    cpu_limit: "2"
+    memory_limit: 1Gi
+    deletion_protection: true
+    env_vars:
+      ENV: prod
+    secret_env_vars:
+      API_KEY: hermes-app-prod-api-key
+    labels:
+      app: hermes-app
+      tier: prod
+    backend:
+      type: gcs
+      bucket: your-terraform-state-bucket
+      prefix: hermes/prod

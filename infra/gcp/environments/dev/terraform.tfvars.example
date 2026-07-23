@@ -1,0 +1,27 @@
+project_id          = "your-dev-project-id"
+region              = "asia-southeast1"
+service_name        = "hermes-app-dev"
+repository_id       = "hermes-apps-dev"
+image               = "asia-southeast1-docker.pkg.dev/your-dev-project-id/hermes-apps-dev/hermes-app:latest"
+ingress             = "INGRESS_TRAFFIC_ALL"
+allow_unauthenticated = false
+invoker_members     = ["user:you@example.com"]
+min_instance_count  = 0
+max_instance_count  = 3
+container_port      = 8080
+cpu_limit           = "1"
+memory_limit        = "512Mi"
+deletion_protection = false
+
+env_vars = {
+  ENV = "dev"
+}
+
+secret_env_vars = {
+  API_KEY = "hermes-app-dev-api-key"
+}
+
+labels = {
+  app  = "hermes-app"
+  tier = "dev"
+}

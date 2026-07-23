@@ -23,7 +23,11 @@ else
 fi
 
 echo
-echo "== token probe (read-only) =="
-gcloud auth print-access-token >/dev/null 2>&1 \
-  && echo "Access token available" \
-  || echo "No usable access token"
+echo "== token probe (ADC, stdout discarded) =="
+if gcloud auth application-default print-access-token >/dev/null 2>&1; then
+  echo "Access token available (application-default)"
+elif gcloud auth print-access-token >/dev/null 2>&1; then
+  echo "Access token available (gcloud user credentials)"
+else
+  echo "No usable access token"
+fi

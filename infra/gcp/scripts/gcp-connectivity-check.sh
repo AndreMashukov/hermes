@@ -22,12 +22,16 @@ curl -fsS --max-time 15 -o /dev/null -w 'HTTP %{http_code} in %{time_total}s\n' 
   https://cloudresourcemanager.googleapis.com/ || echo "cloudresourcemanager probe failed"
 
 echo
-echo "== gcloud auth print-access-token =="
-if gcloud auth print-access-token >/dev/null 2>&1; then
-  echo "gcloud auth OK"
+echo "== ADC / gcloud auth probe (stdout discarded) =="
+if TOKEN="$(gcloud auth application-default print-access-token 2>/dev/null)"; then
+  echo "application-default auth OK"
+  export CLOUDSDK_AUTH_ACCESS_TOKEN="$TOKEN"
+elif gcloud auth print-access-token >/dev/null 2>&1; then
+  echo "gcloud user auth OK"
 else
   echo "gcloud auth failed (credentials or VPN routing issue)"
 fi
+unset TOKEN
 
 if [[ -n "$PROJECT" ]]; then
   echo

@@ -39,6 +39,16 @@ RUN apt-get update -qq && \
 # Install GitHub Copilot CLI
 RUN curl -fsSL https://gh.io/copilot-install | bash
 
+# Cursor Agent CLI (`agent` / `cursor-agent`).
+# Install under /opt/cursor — NOT /root/.local, because docker-compose mounts
+# a tmpfs on /root/.local at runtime which would hide a default install.
+# Symlink into /usr/local/bin so it stays on PATH even when HOME=/opt/data.
+RUN mkdir -p /opt/cursor && \
+    HOME=/opt/cursor curl -fsSL https://cursor.com/install | HOME=/opt/cursor bash && \
+    ln -sfn /opt/cursor/.local/bin/agent /usr/local/bin/agent && \
+    ln -sfn /opt/cursor/.local/bin/cursor-agent /usr/local/bin/cursor-agent && \
+    agent --version
+
 # Browser automation: Hermes browser_* tools use agent-browser (npm).
 # Upstream image ships Chromium under PLAYWRIGHT_BROWSERS_PATH but often
 # omits the CLI / language bindings. Bake them in so agent sessions can
@@ -66,10 +76,11 @@ RUN /opt/hermes/.venv/bin/python /tmp/patch_telegram_setcommands_timeout.py && \
     /opt/hermes/.venv/bin/python /tmp/patch_mcp_safe_env.py && \
     rm /tmp/patch_telegram_setcommands_timeout.py /tmp/patch_mcp_safe_env.py
 
-# Java and Node installed at runtime into /opt/data — expose them in PATH
+# Java and Node installed at runtime into /opt/data — expose them in PATH.
+# Cursor Agent lives under /opt/cursor (also symlinked into /usr/local/bin).
 ENV JAVA_HOME=/opt/data/java/jdk-21.0.10+7
 ENV NODE_HOME=/opt/data/node/node-v22.15.0-linux-x64
-ENV PATH="${JAVA_HOME}/bin:${NODE_HOME}/bin:${PATH}"
+ENV PATH="/usr/local/bin:/opt/cursor/.local/bin:${JAVA_HOME}/bin:${NODE_HOME}/bin:${PATH}"
 
 # NX: disable daemon and TUI so it runs cleanly without a PTY
 ENV NX_DAEMON=false

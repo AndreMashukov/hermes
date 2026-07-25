@@ -14,7 +14,7 @@ services:
       - ./shared:/shared   # shared folder: drop files here on host, access at /shared in container
       - ./infra:/shared/infra   # Terraform modules and GCP scripts (read-only source)
     environment:
-      - HERMES_MODEL_PROVIDER=minimax
+      - HERMES_MODEL_PROVIDER=zai
       - PLAYWRIGHT_BROWSERS_PATH=/opt/hermes/.playwright
       - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
       - TELEGRAM_ALLOWED_USERS=8414021831
@@ -31,6 +31,9 @@ services:
       - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
       - MINIMAX_API_KEY=${MINIMAX_API_KEY}
       - MINIMAX_MODEL=${MINIMAX_MODEL}
+      # Z.AI pay-as-you-go (not Coding Plan). GLM_BASE_URL locks the PAYG endpoint.
+      - Z_AI_API_KEY=${Z_AI_API_KEY}
+      - GLM_BASE_URL=${GLM_BASE_URL:-https://api.z.ai/api/paas/v4}
       - AWS_REGION=${AWS_REGION}
       - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
       - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}

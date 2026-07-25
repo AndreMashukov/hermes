@@ -26,6 +26,7 @@ NEW_FROZENSET = (
     '    # Provider API keys needed by MCP stdio servers\n'
     '    "MINIMAX_API_KEY", "MINIMAX_MODEL",\n'
     '    "DEEPSEEK_API_KEY",\n'
+    '    "Z_AI_API_KEY", "GLM_API_KEY", "ZAI_API_KEY", "GLM_BASE_URL",\n'
     '    # AWS credentials for Serverless Framework MCP\n'
     '    "AWS_REGION", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY",\n'
     '    # Serverless Framework v4\n'
@@ -37,6 +38,10 @@ REQUIRED_KEYS = frozenset({
     "MINIMAX_API_KEY",
     "MINIMAX_MODEL",
     "DEEPSEEK_API_KEY",
+    "Z_AI_API_KEY",
+    "GLM_API_KEY",
+    "ZAI_API_KEY",
+    "GLM_BASE_URL",
     "AWS_REGION",
     "AWS_ACCESS_KEY_ID",
     "AWS_SECRET_ACCESS_KEY",
@@ -48,6 +53,10 @@ EXTRA_KEY_LINES = {
     "MINIMAX_API_KEY": '    "MINIMAX_API_KEY", "MINIMAX_MODEL",',
     "MINIMAX_MODEL": '    "MINIMAX_API_KEY", "MINIMAX_MODEL",',
     "DEEPSEEK_API_KEY": '    "DEEPSEEK_API_KEY",',
+    "Z_AI_API_KEY": '    "Z_AI_API_KEY", "GLM_API_KEY", "ZAI_API_KEY", "GLM_BASE_URL",',
+    "GLM_API_KEY": '    "Z_AI_API_KEY", "GLM_API_KEY", "ZAI_API_KEY", "GLM_BASE_URL",',
+    "ZAI_API_KEY": '    "Z_AI_API_KEY", "GLM_API_KEY", "ZAI_API_KEY", "GLM_BASE_URL",',
+    "GLM_BASE_URL": '    "Z_AI_API_KEY", "GLM_API_KEY", "ZAI_API_KEY", "GLM_BASE_URL",',
     "AWS_REGION": '    "AWS_REGION", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY",',
     "AWS_ACCESS_KEY_ID": '    "AWS_REGION", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY",',
     "AWS_SECRET_ACCESS_KEY": '    "AWS_REGION", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY",',

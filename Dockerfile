@@ -98,7 +98,7 @@ ENV TF_PLUGIN_CACHE_DIR=/opt/data/.terraform.d/plugin-cache
 ENV TF_CLI_CONFIG_FILE=/opt/data/.terraform.d/terraformrc
 
 # Default model provider (override at runtime with -e)
-ENV HERMES_MODEL_PROVIDER=minimax
+ENV HERMES_MODEL_PROVIDER=zai
 
 USER root
 

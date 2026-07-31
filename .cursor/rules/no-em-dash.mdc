@@ -1,0 +1,19 @@
+---
+description: Never use the em dash character in any output
+alwaysApply: true
+---
+
+# No em dash
+
+Never use the Unicode em dash (U+2014) anywhere: chat replies, cover letters, docs, code comments, commit messages, or generated files.
+
+Prefer:
+- a hyphen with spaces (` - `)
+- a colon
+- a period / new sentence
+- parentheses
+
+Example rewrite:
+- Avoid: long dash between clauses
+- Use: `Claude Code and Cursor are my primary environment - rules, skills...`
+- Or: `Claude Code and Cursor are my primary environment: rules, skills...`

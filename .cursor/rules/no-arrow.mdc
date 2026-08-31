@@ -1,0 +1,20 @@
+---
+description: Never use the right arrow character in any output
+alwaysApply: true
+---
+
+# No right arrow
+
+Never use the Unicode right arrow (→, U+2192) anywhere: chat replies, cover letters, docs, code comments, commit messages, or generated files.
+
+Prefer:
+- a comma-separated sequence
+- "to" / "through" / "then"
+- a colon
+- a hyphen with spaces (` - `)
+- a numbered or bulleted list
+
+Example rewrite:
+- Avoid: `audit → MVP plan → architecture → launch`
+- Use: `audit through MVP plan, architecture, and launch`
+- Or: `from audit to MVP plan to architecture to launch`

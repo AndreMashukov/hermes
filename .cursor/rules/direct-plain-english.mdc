@@ -1,0 +1,25 @@
+---
+description: Prefer direct, plain English over idiomatic phrasing
+alwaysApply: true
+---
+
+# Direct plain English
+
+When writing for the user (chat replies, cover letters, screening answers, docs, commit messages, generated files), prefer **more direct wording with the same meaning, less idiomatic**.
+
+Prefer:
+- short, clear sentences
+- common words over clever phrasing
+- explicit subject + verb + object
+- concrete nouns over metaphors and slang
+
+Avoid (unless the user asks for native/idiomatic polish):
+- idioms and figurative phrases (e.g. "MVP clock", "infra lane", "ship in the review loop")
+- buzzword-heavy CTO speak when a plain sentence works
+- long nested clauses that obscure the point
+
+Example rewrite:
+- Avoid: `With a small TypeScript team and an MVP clock, I chose CDK so infrastructure shipped in the same language and review loop as the product.`
+- Use: `Our team was small and we used TypeScript, and we needed to ship MVP fast. I chose AWS CDK because we can write infrastructure in the same language as the app, and review it in the same pull requests.`
+
+Still follow other style rules (no em dash, no right arrow `→`).

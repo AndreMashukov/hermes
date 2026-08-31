@@ -13,8 +13,12 @@ import os
 import re
 
 TARGET = Path(
-    os.environ.get("HERMES_TELEGRAM_PY", "/opt/hermes/gateway/platforms/telegram.py")
+    os.environ.get(
+        "HERMES_TELEGRAM_PY",
+        "/opt/hermes/plugins/platforms/telegram/adapter.py",
+    )
 )
+LEGACY_TARGET = Path("/opt/hermes/gateway/platforms/telegram.py")
 
 
 def replace_once(text: str, old: str, new: str) -> str:
@@ -36,7 +40,19 @@ def ensure_asyncio_import(text: str) -> str:
     return "import asyncio\n\n" + text
 
 
+if not TARGET.exists() and LEGACY_TARGET.exists():
+    TARGET = LEGACY_TARGET
+
+if not TARGET.exists():
+    print(f"Telegram adapter not found at {TARGET}; skipping set_my_commands patch")
+    raise SystemExit(0)
+
 text = TARGET.read_text()
+if "_run_post_connect_housekeeping" in text and "set_my_commands" in text:
+    print(
+        f"Upstream already moved set_my_commands off the connect path in {TARGET}; "
+        "still wrapping calls so VPN hangs fail fast"
+    )
 text = ensure_asyncio_import(text)
 
 text = replace_once(

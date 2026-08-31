@@ -1,18 +1,14 @@
 # Pin upstream base so rebuilds do not layer patches onto the locally tagged image.
 # Update the digest after `docker pull nousresearch/hermes-agent:latest` when upgrading.
-ARG HERMES_UPSTREAM=nousresearch/hermes-agent@sha256:31bd3fae34548b6b3d52bee0db805188892099fc9b44a8f4c111a24af62c5deb
+ARG HERMES_UPSTREAM=nousresearch/hermes-agent@sha256:7515a2c7448ec9c8ae0b87ce155ece15e1b2b5a24e7416e7f4d50f84b31f5fe6
 FROM --platform=linux/amd64 ${HERMES_UPSTREAM}
 
 # Pre-build the dashboard web UI so --skip-build works at runtime.
-# Node lives in the data volume (not available at build time), so we
-# download a temporary copy just for this step, then remove it.
-RUN mkdir -p /tmp/node-build && \
-    curl -fsSL https://nodejs.org/dist/v22.15.0/node-v22.15.0-linux-x64.tar.gz \
-        | tar -xz -C /tmp/node-build --strip-components=1 && \
-    cd /opt/hermes/web && \
-    /tmp/node-build/bin/npm ci --prefer-offline && \
-    /tmp/node-build/bin/npm run build && \
-    rm -rf /tmp/node-build /opt/hermes/web/node_modules
+# Upstream ships Node on PATH but not web/dist.
+RUN cd /opt/hermes/web && \
+    if [ -f package-lock.json ]; then npm ci --prefer-offline; else npm install --prefer-offline; fi && \
+    npm run build && \
+    rm -rf /opt/hermes/web/node_modules
 
 # Install git, python-telegram-bot, OpenVPN, Tailscale, gcloud CLI, and Terraform
 RUN apt-get update -qq && \
@@ -67,7 +63,11 @@ RUN npm install -g agent-browser@0.26.0 playwright && \
 # Copy ProtonVPN config
 COPY sg-free-19.protonvpn.udp.ovpn /etc/openvpn/sg-free-19.protonvpn.udp.ovpn
 COPY start-protonvpn.sh /usr/local/bin/start-protonvpn
-RUN chmod 755 /usr/local/bin/start-protonvpn
+COPY start-hermes.sh /usr/local/bin/start-hermes
+RUN chmod 755 /usr/local/bin/start-protonvpn /usr/local/bin/start-hermes && \
+    sed -i 's/--no-open/--skip-build --no-open/' \
+        /etc/s6-overlay/s6-rc.d/dashboard/run \
+        /opt/hermes/docker/s6-rc.d/dashboard/run
 
 # Patches for VPN-routed Telegram connect and MCP env passthrough
 COPY patches/patch_telegram_setcommands_timeout.py /tmp/patch_telegram_setcommands_timeout.py
@@ -98,7 +98,7 @@ ENV TF_PLUGIN_CACHE_DIR=/opt/data/.terraform.d/plugin-cache
 ENV TF_CLI_CONFIG_FILE=/opt/data/.terraform.d/terraformrc
 
 # Default model provider (override at runtime with -e)
-ENV HERMES_MODEL_PROVIDER=zai
+ENV HERMES_MODEL_PROVIDER=minimax
 
 USER root
 

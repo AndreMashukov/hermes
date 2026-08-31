@@ -14,7 +14,10 @@ services:
       - ./shared:/shared   # shared folder: drop files here on host, access at /shared in container
       - ./infra:/shared/infra   # Terraform modules and GCP scripts (read-only source)
     environment:
-      - HERMES_MODEL_PROVIDER=zai
+      - HERMES_MODEL_PROVIDER=minimax
+      - HERMES_DASHBOARD=1
+      - HERMES_DASHBOARD_HOST=0.0.0.0
+      - HERMES_DASHBOARD_PORT=9119
       - PLAYWRIGHT_BROWSERS_PATH=/opt/hermes/.playwright
       - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
       - TELEGRAM_ALLOWED_USERS=8414021831
@@ -54,14 +57,8 @@ services:
       - TF_VAR_project_id=${TF_VAR_project_id}
     stdin_open: true
     tty: true
-    command:
-      - bash
-      - -lc
-      - >-
-        start-protonvpn &&
-        /opt/hermes/.venv/bin/hermes dashboard
-        --no-open --host 0.0.0.0 --port 9119 --skip-build --insecure &
-        /opt/hermes/.venv/bin/hermes gateway run
+    entrypoint: ["/usr/local/bin/start-hermes"]
+    command: ["hermes", "gateway", "run"]
     # Container hardening
     read_only: true
     tmpfs:
